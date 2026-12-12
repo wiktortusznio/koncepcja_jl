@@ -1,0 +1,113 @@
+---
+import Ikona from './Ikona.astro';
+---
+<section class="sekcja sekcja--beton wcr" id="wyburzenie-czy-rozbiorka" aria-labelledby="wcr-tytul">
+  <div class="kontener wcr__siatka">
+    <div class="wcr__wstep pokaz">
+      <p class="etykieta">Warto wiedzieć</p>
+      <h2 id="wcr-tytul">Wyburzenie czy rozbiórka?</h2>
+      <p>
+        To nie to samo. Od wyboru metody zależy, co zostanie z obiektu i jak będą prowadzone prace.
+        Wykonujemy oba rodzaje robót – podpowiemy, co będzie właściwe w Twoim przypadku.
+      </p>
+      <a class="btn" href="#wycena" data-usluga="wyburzenia">
+        Zapytaj, co będzie lepsze dla Twojego obiektu <Ikona nazwa="strzalka" />
+      </a>
+    </div>
+
+    <div class="wcr__porownanie">
+      <article class="wcr__kol pokaz">
+        <svg class="wcr__rys" viewBox="0 0 120 70" aria-hidden="true">
+          <path d="M10 64h100" />
+          <path d="M22 64V30h22v34M44 64V18h20v14" />
+          <path d="M66 40l6 5-4 5 7 6-3 8" />
+          <rect class="w" x="78" y="52" width="9" height="9" transform="rotate(20 82 56)" />
+          <rect class="w" x="92" y="56" width="7" height="7" transform="rotate(-25 95 60)" />
+          <rect class="w" x="84" y="38" width="6" height="6" transform="rotate(35 87 41)" />
+        </svg>
+        <h3><span class="wcr__nr">A</span> Wyburzenie</h3>
+        <p class="wcr__def">Całkowita destrukcja obiektu.</p>
+        <ul>
+          <li>Obiekt zostaje zburzony w całości.</li>
+          <li>Dotyczy budynków i obiektów inżynieryjnych – mostów, kominów, wiaduktów, domów.</li>
+        </ul>
+      </article>
+      <article class="wcr__kol wcr__kol--b pokaz">
+        <svg class="wcr__rys" viewBox="0 0 120 70" aria-hidden="true">
+          <path d="M10 64h100" />
+          <path d="M18 64V28h28v36M18 28l14-12 14 12" stroke-dasharray="4 4" />
+          <rect x="62" y="54" width="40" height="10" />
+          <rect x="66" y="44" width="32" height="10" />
+          <rect x="70" y="34" width="24" height="10" />
+          <path d="M52 40h8M56 36l4 4-4 4" />
+        </svg>
+        <h3><span class="wcr__nr">B</span> Rozbiórka</h3>
+        <p class="wcr__def">Z możliwością ponownego wykorzystania elementów.</p>
+        <ul>
+          <li>Elementy budynku są odzyskiwane, a nie niszczone.</li>
+          <li>Prace często prowadzi się ręcznie.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wcr__siatka { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) {
+    .wcr__siatka { grid-template-columns: 0.9fr 1.4fr; gap: 4rem; align-items: center; }
+  }
+  .wcr__wstep h2 { margin-bottom: 1.25rem; }
+  .wcr__wstep p { color: var(--tekst-2); font-size: 1.125rem; margin-bottom: 1.75rem; max-width: 44ch; }
+  .wcr__wstep .btn { text-align: left; }
+
+  .wcr__porownanie {
+    display: grid;
+    gap: 0;
+    background: var(--bialy);
+    border: 1px solid var(--linia);
+  }
+  @media (min-width: 640px) { .wcr__porownanie { grid-template-columns: 1fr 1fr; } }
+  .wcr__kol { padding: clamp(1.5rem, 3vw, 2.25rem); }
+  .wcr__kol--b { border-top: 1px solid var(--linia); }
+  @media (min-width: 640px) {
+    .wcr__kol--b { border-top: 0; border-left: 1px solid var(--linia); }
+  }
+  .wcr__rys {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    margin-bottom: 1.25rem;
+    fill: none;
+    stroke: var(--grafit);
+    stroke-width: 2.5;
+  }
+  .wcr__rys .w { fill: var(--czerwien); stroke: none; }
+  .wcr__kol--b .wcr__rys rect { fill: var(--zolty); stroke: var(--grafit); }
+  .wcr__kol h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .wcr__nr {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem; height: 2.25rem;
+    background: var(--grafit);
+    color: #fff;
+    font-size: 1.25rem;
+  }
+  .wcr__def { font-weight: 700; font-size: 1.125rem; margin-bottom: 1rem; }
+  .wcr__kol ul { list-style: none; display: grid; gap: 0.6rem; }
+  .wcr__kol li { position: relative; padding-left: 1.25rem; color: var(--tekst-2); line-height: 1.5; }
+  .wcr__kol li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0.6em;
+    width: 8px; height: 3px;
+    background: var(--czerwien);
+  }
+</style>

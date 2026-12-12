@@ -1,0 +1,316 @@
+---
+import Foto from './Foto.astro';
+import { realizacje, miejsca, odcinki, inneMiasta, kategorie, galeria } from '../data/realizacje';
+import { konturPath, mapaSzer, mapaWys, rzut } from '../lib/mapa';
+
+const punkty = miejsca.map((m) => {
+  const [x, y] = rzut(m.lon, m.lat);
+  const liczba = realizacje.filter((r) => r.miejsca.includes(m.id)).length;
+  return { ...m, x, y, liczba };
+});
+const linie = odcinki.map((o) => ({ id: o.id, a: rzut(...o.od), b: rzut(...o.do) }));
+const inne = inneMiasta.map((m) => ({ ...m, xy: rzut(m.lon, m.lat) }));
+
+// Położenie podpisu względem punktu
+const podpis = (x: number, y: number, e: string = 'r', odl = 16) => {
+  if (e === 'l') return { x: x - odl, y: y + 6, anchor: 'end' };
+  if (e === 't') return { x, y: y - odl - 2, anchor: 'middle' };
+  if (e === 'b') return { x, y: y + odl + 14, anchor: 'middle' };
+  return { x: x + odl, y: y + 6, anchor: 'start' };
+};
+---
+<section class="sekcja sekcja--ciemna realizacje" id="realizacje" aria-labelledby="realizacje-tytul">
+  <div class="kontener">
+    <header class="naglowek-sekcji pokaz">
+      <div>
+        <p class="etykieta">Wybrane realizacje</p>
+        <h2 id="realizacje-tytul">Drogi, mosty, zakłady <span class="akcent">– w całej Polsce</span></h2>
+      </div>
+      <p>
+        Autostrady A2 i A4, droga S7, wiadukty w Poznaniu i Bielsku-Białej, rozbiórki cukrowni.
+        Wskaż punkt na mapie lub pozycję na liście.
+      </p>
+    </header>
+
+    <div class="mapa-blok pokaz" data-mapa-blok>
+      <div class="filtry" role="group" aria-label="Filtruj realizacje">
+        {kategorie.map((k, i) => (
+          <button type="button" class="filtr" aria-pressed={i === 0 ? 'true' : 'false'} data-filtr={k.id}>
+            {k.nazwa}
+          </button>
+        ))}
+      </div>
+
+      <div class="mapa-blok__siatka">
+        <figure class="mapa">
+          <svg viewBox={`0 0 ${mapaSzer} ${mapaWys}`} role="img" aria-labelledby="mapa-opis">
+            <title id="mapa-opis">Poglądowa mapa Polski z miejscami wybranych realizacji JAXA-POL</title>
+            <defs>
+              <pattern id="kratka" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M24 0H0V24" fill="none" stroke="rgb(255 255 255 / 0.05)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <path d={konturPath} class="mapa__kraj" />
+            <path d={konturPath} fill="url(#kratka)" />
+            {inne.map((m) => {
+              const t = podpis(m.xy[0], m.xy[1], m.etykieta, 10);
+              return (
+                <g class:list={['mapa__inne', { 'mapa--ciasne': m.ciasne }]}>
+                  <circle cx={m.xy[0]} cy={m.xy[1]} r="5" />
+                  <text x={t.x} y={t.y} text-anchor={t.anchor}>{m.nazwa}</text>
+                </g>
+              );
+            })}
+            {linie.map((l) => (
+              <line class="mapa__odcinek" data-odcinek={l.id} x1={l.a[0]} y1={l.a[1]} x2={l.b[0]} y2={l.b[1]} />
+            ))}
+            {punkty.map((p) => { const t = podpis(p.x, p.y, p.etykieta); return (
+              <g
+                class:list={['mapa__punkt', { 'mapa--ciasne': p.ciasne }]}
+                data-punkt={p.id}
+                tabindex="0"
+                role="button"
+                aria-label={`${p.nazwa}: ${p.liczba} ${p.liczba === 1 ? 'realizacja' : 'realizacje'}`}
+              >
+                <circle class="mapa__halo" cx={p.x} cy={p.y} r="22" />
+                <circle class="mapa__kropka" cx={p.x} cy={p.y} r={p.liczba > 1 ? 11 : 8} />
+                {p.liczba > 1 && <text class="mapa__liczba" x={p.x} y={p.y + 5}>{p.liczba}</text>}
+                <text class="mapa__nazwa" x={t.x} y={t.y} text-anchor={t.anchor}>
+                  {p.id.length === 2 ? p.id.toUpperCase() : p.nazwa}
+                </text>
+              </g>
+            ); })}
+          </svg>
+          <figcaption class="mapa__legenda">
+            <span><i class="kl kl--real"></i> Wybrane realizacje</span>
+            <span><i class="kl kl--inne"></i> Inne miasta, w których wyburzaliśmy</span>
+            <span class="mapa__uwaga">Mapa poglądowa</span>
+          </figcaption>
+        </figure>
+
+        <ol class="lista" data-lista>
+          {realizacje.map((r, i) => (
+            <li
+              class="lista__poz"
+              data-realizacja={r.id}
+              data-miejsca={r.miejsca.join(' ')}
+              data-kategorie={r.kategorie.join(' ')}
+              tabindex="0"
+            >
+              <span class="lista__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="lista__tekst">
+                <span class="lista__tytul">{r.tytul}</span>
+                <span class="lista__miejsce">{r.miejsce}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="wizualnie-ukryte" aria-live="polite" data-komunikat></p>
+    </div>
+
+    <div class="galeria" aria-label="Galeria zdjęć z realizacji">
+      {galeria.map((g, i) => (
+        <Foto
+          nazwa={g}
+          alt={`Zdjęcie z prac JAXA-POL – galeria, ${i + 1} z ${galeria.length}`}
+          proporcje={i === 0 ? '4 / 3' : '1 / 1'}
+          class={`galeria__foto galeria__foto--${i + 1} pokaz`}
+          sizes="(min-width: 900px) 33vw, 50vw"
+          szer={800}
+          wys={i === 0 ? 600 : 800}
+        />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .filtry { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .filtr {
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--linia-ciemna);
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--jasny);
+    font-family: var(--f-naglowki);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filtr:hover { border-color: var(--jasny-2); }
+  .filtr[aria-pressed='true'] { background: var(--zolty); border-color: var(--zolty); color: var(--grafit); }
+
+  .mapa-blok__siatka { display: grid; gap: 1.5rem; }
+  @media (min-width: 1000px) {
+    .mapa-blok__siatka { grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: start; }
+  }
+
+  @media (min-width: 1000px) {
+    .mapa { position: sticky; top: calc(var(--naglowek-h) + 1.5rem); }
+  }
+  @media (max-width: 599px) {
+    .mapa__nazwa { font-size: 30px !important; stroke-width: 7px !important; }
+    .mapa__inne text { font-size: 26px !important; }
+    .mapa--ciasne text:not(.mapa__liczba) { display: none; }
+    .mapa--ciasne.aktywny text { display: block; }
+  }
+  .mapa { margin: 0; background: var(--grafit-2); border: 1px solid var(--linia-ciemna); padding: clamp(0.75rem, 2vw, 1.5rem); }
+  .mapa svg { width: 100%; height: auto; overflow: visible; }
+  .mapa__kraj { fill: #24282d; stroke: #5b6168; stroke-width: 2; stroke-linejoin: round; }
+  .mapa__inne circle { fill: none; stroke: var(--jasny-2); stroke-width: 2.5; }
+  .mapa__inne text { fill: var(--jasny-2); font: 500 16px var(--f-tekst); paint-order: stroke; stroke: #24282d; stroke-width: 4px; }
+  .mapa__odcinek { stroke: var(--zolty); stroke-width: 6; stroke-linecap: round; opacity: 0.55; transition: opacity 0.2s; }
+  .mapa__punkt { cursor: pointer; outline: none; }
+  .mapa__halo { fill: var(--zolty); opacity: 0; transition: opacity 0.2s, transform 0.25s; transform-box: fill-box; transform-origin: center; transform: scale(0.6); }
+  .mapa__kropka { fill: var(--zolty); stroke: var(--grafit); stroke-width: 3; transition: fill 0.2s; }
+  .mapa__liczba { fill: var(--grafit); font: 700 15px var(--f-tekst); text-anchor: middle; pointer-events: none; }
+  .mapa__nazwa { fill: var(--jasny); font: 600 18px var(--f-naglowki); letter-spacing: 0.04em; paint-order: stroke; stroke: var(--grafit-2); stroke-width: 5px; stroke-linejoin: round; transition: fill 0.2s; }
+  .mapa__punkt.aktywny .mapa__halo, .mapa__punkt:focus-visible .mapa__halo { opacity: 0.3; transform: scale(1); }
+  .mapa__punkt.aktywny .mapa__kropka { fill: var(--czerwien-jasna); }
+  .mapa__punkt.aktywny .mapa__nazwa { fill: var(--zolty); }
+  .mapa__punkt:focus-visible .mapa__kropka { stroke: #fff; }
+  .mapa__punkt.przygaszony { opacity: 0.25; }
+  .mapa__odcinek.przygaszony { opacity: 0.12; }
+  .mapa__odcinek.aktywny { opacity: 1; stroke: var(--czerwien-jasna); }
+
+  .mapa__legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--jasny-2);
+  }
+  .mapa__legenda span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .kl { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .kl--real { background: var(--zolty); }
+  .kl--inne { border: 2px solid var(--jasny-2); }
+  .mapa__uwaga { margin-left: auto; font-style: italic; }
+
+  .lista { list-style: none; border-top: 1px solid var(--linia-ciemna); }
+  .lista__poz {
+    display: flex;
+    gap: 1rem;
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--linia-ciemna);
+    cursor: default;
+    transition: background-color 0.2s, opacity 0.2s;
+    position: relative;
+  }
+  .lista__poz::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--zolty);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+  .lista__poz.aktywny { background: var(--grafit-2); }
+  .lista__poz.aktywny::before { transform: scaleY(1); }
+  .lista__poz[hidden] { display: none; }
+  .lista__nr { font-family: var(--f-naglowki); font-weight: 700; font-size: 1.2rem; color: var(--czerwien-jasna); line-height: 1.3; flex: none; width: 1.75rem; }
+  .lista__tekst { display: flex; flex-direction: column; }
+  .lista__tytul { font-weight: 600; line-height: 1.35; }
+  .lista__miejsce { font-size: 0.9rem; color: var(--jasny-2); margin-top: 0.15rem; }
+  .lista__poz.aktywny .lista__miejsce { color: var(--zolty); }
+
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  .galeria :global(.galeria__foto--1) { grid-column: 1 / -1; }
+  .galeria :global(.galeria__foto--6) { grid-column: 1 / -1; aspect-ratio: 16 / 9 !important; }
+  .galeria :global(.foto img) { transition: transform 0.5s ease; }
+  .galeria :global(.foto:hover img) { transform: scale(1.05); }
+  @media (min-width: 900px) {
+    .galeria { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .galeria :global(.galeria__foto--1) { grid-column: 1 / 3; grid-row: 1 / 3; aspect-ratio: auto !important; }
+    .galeria :global(.galeria__foto--6) { grid-column: auto; aspect-ratio: 1 / 1 !important; }
+  }
+</style>
+
+<script>
+  const blok = document.querySelector<HTMLElement>('[data-mapa-blok]');
+  if (blok) {
+    const punkty = [...blok.querySelectorAll<SVGGElement>('[data-punkt]')];
+    const odcinki = [...blok.querySelectorAll<SVGLineElement>('[data-odcinek]')];
+    const pozycje = [...blok.querySelectorAll<HTMLLIElement>('[data-realizacja]')];
+    const filtry = [...blok.querySelectorAll<HTMLButtonElement>('[data-filtr]')];
+    const komunikat = blok.querySelector<HTMLElement>('[data-komunikat]');
+    let filtr = 'wszystkie';
+
+    const miejscaPozycji = (li: HTMLElement) => (li.dataset.miejsca ?? '').split(' ');
+    const widoczna = (li: HTMLElement) =>
+      filtr === 'wszystkie' || (li.dataset.kategorie ?? '').split(' ').includes(filtr);
+
+    const wyczysc = () => {
+      [...punkty, ...odcinki, ...pozycje].forEach((el) => el.classList.remove('aktywny'));
+    };
+    const podswietlPozycje = (li: HTMLElement) => {
+      wyczysc();
+      li.classList.add('aktywny');
+      const m = miejscaPozycji(li);
+      punkty.forEach((p) => p.classList.toggle('aktywny', m.includes(p.dataset.punkt!)));
+      odcinki.forEach((o) => o.classList.toggle('aktywny', m.includes(o.dataset.odcinek!)));
+    };
+    const podswietlPunkt = (id: string) => {
+      wyczysc();
+      punkty.forEach((p) => p.classList.toggle('aktywny', p.dataset.punkt === id));
+      odcinki.forEach((o) => o.classList.toggle('aktywny', o.dataset.odcinek === id));
+      pozycje.forEach((li) => li.classList.toggle('aktywny', widoczna(li) && miejscaPozycji(li).includes(id)));
+    };
+
+    pozycje.forEach((li) => {
+      li.addEventListener('mouseenter', () => podswietlPozycje(li));
+      li.addEventListener('focus', () => podswietlPozycje(li));
+      li.addEventListener('mouseleave', wyczysc);
+      li.addEventListener('blur', wyczysc);
+    });
+    punkty.forEach((p) => {
+      const id = p.dataset.punkt!;
+      p.addEventListener('mouseenter', () => podswietlPunkt(id));
+      p.addEventListener('focus', () => podswietlPunkt(id));
+      p.addEventListener('mouseleave', wyczysc);
+      p.addEventListener('blur', wyczysc);
+      const wybierz = () => {
+        podswietlPunkt(id);
+        const pierwsza = pozycje.find((li) => li.classList.contains('aktywny'));
+        if (pierwsza && window.matchMedia('(max-width: 999px)').matches) {
+          pierwsza.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        const ile = pozycje.filter((li) => li.classList.contains('aktywny')).length;
+        if (komunikat) komunikat.textContent = `${p.getAttribute('aria-label')}. Podświetlono ${ile} na liście.`;
+      };
+      p.addEventListener('click', wybierz);
+      p.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wybierz(); }
+      });
+    });
+
+    filtry.forEach((f) => {
+      f.addEventListener('click', () => {
+        filtr = f.dataset.filtr!;
+        filtry.forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+        wyczysc();
+        const aktywneMiejsca = new Set<string>();
+        let ile = 0;
+        pozycje.forEach((li) => {
+          const ok = widoczna(li);
+          li.hidden = !ok;
+          if (ok) { ile++; miejscaPozycji(li).forEach((m) => aktywneMiejsca.add(m)); }
+        });
+        punkty.forEach((p) => p.classList.toggle('przygaszony', !aktywneMiejsca.has(p.dataset.punkt!)));
+        odcinki.forEach((o) => o.classList.toggle('przygaszony', !aktywneMiejsca.has(o.dataset.odcinek!)));
+        if (komunikat) komunikat.textContent = `Pokazano ${ile} z ${pozycje.length} realizacji.`;
+      });
+    });
+  }
+</script>

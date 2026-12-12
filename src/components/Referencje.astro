@@ -1,0 +1,59 @@
+---
+import Ikona from './Ikona.astro';
+const zaslepki = [1, 2, 3, 4];
+---
+<section class="sekcja sekcja--beton referencje" id="referencje" aria-labelledby="referencje-tytul">
+  <div class="kontener referencje__siatka">
+    <div class="pokaz">
+      <p class="etykieta">Referencje</p>
+      <h2 id="referencje-tytul">Listy referencyjne</h2>
+      <p class="referencje__opis">
+        Skany listów referencyjnych od zleceniodawców.
+        <span class="brak">[DO UZUPEŁNIENIA]</span>
+      </p>
+    </div>
+    <ul class="skany">
+      {zaslepki.map((n) => (
+        <li class="skan pokaz">
+          <div class="skan__kartka" role="img" aria-label={`Miejsce na skan listu referencyjnego nr ${n}`}>
+            <Ikona nazwa="plik" rozmiar={40} />
+            <span class="skan__linie" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p class="skan__podpis">List referencyjny {n} <span class="brak">[DO UZUPEŁNIENIA]</span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .referencje__siatka { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) { .referencje__siatka { grid-template-columns: 1fr 2.4fr; align-items: center; gap: 4rem; } }
+  .referencje h2 { margin-bottom: 1rem; }
+  .referencje__opis { color: var(--tekst-2); font-size: 1.125rem; }
+  .skany { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  @media (min-width: 700px) { .skany { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; } }
+  .skan__kartka {
+    aspect-ratio: 210 / 297;
+    background: var(--bialy);
+    border: 8px solid var(--bialy);
+    outline: 1px solid var(--linia);
+    box-shadow: var(--cien);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--jasny-2);
+    background-image: repeating-linear-gradient(135deg, var(--beton) 0 1px, transparent 1px 10px);
+    transition: transform 0.3s;
+  }
+  .skan:nth-child(odd) .skan__kartka { transform: rotate(-1.2deg); }
+  .skan:nth-child(even) .skan__kartka { transform: rotate(1deg); }
+  .skan:hover .skan__kartka { transform: rotate(0) translateY(-4px); }
+  .skan__linie { display: grid; gap: 6px; width: 60%; }
+  .skan__linie i { display: block; height: 4px; background: var(--beton-2); }
+  .skan__linie i:nth-child(3) { width: 70%; }
+  .skan__linie i:nth-child(5) { width: 40%; }
+  .skan__podpis { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--tekst-2); }
+</style>

@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+---
+<div class="koncepcja" role="note">
+  <div class="kontener">
+    <p>
+      {site.koncepcja.tekst}
+      <a href={site.koncepcja.link} rel="noopener">witrynownia.com</a>
+    </p>
+  </div>
+</div>
+<style>
+  .koncepcja {
+    background: var(--zolty);
+    color: var(--grafit);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .koncepcja p { margin: 0; padding-block: 0.45rem; }
+  .koncepcja a { font-weight: 700; }
+  .koncepcja a:focus-visible { outline-color: var(--grafit); }
+</style>

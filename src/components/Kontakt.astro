@@ -1,0 +1,380 @@
+---
+import Ikona from './Ikona.astro';
+import { site, uslugi, rodzajeObiektu, faq } from '../data/site';
+import { url, telHref } from '../lib/url';
+const demo = !site.web3formsKey;
+---
+<section class="sekcja kontakt" id="kontakt" aria-labelledby="kontakt-tytul">
+  <div class="kontener">
+    <header class="naglowek-sekcji pokaz" id="wycena">
+      <div>
+        <p class="etykieta">Zapytanie ofertowe</p>
+        <h2 id="kontakt-tytul">Zapytaj <span class="akcent">o wycenę</span></h2>
+      </div>
+      <p>
+        Opisz obiekt i zakres prac – im więcej szczegółów, tym łatwiej przygotować wycenę.
+        Wolisz od razu porozmawiać? Zadzwoń: <a class="kontakt__tel-inline" href={telHref(site.telefonGlowny)}>{site.telefonGlowny}</a>.
+      </p>
+    </header>
+
+    <div class="kontakt__siatka">
+      <form class="formularz pokaz" data-formularz data-demo={demo ? 'tak' : 'nie'} novalidate action="https://api.web3forms.com/submit" method="post">
+        {demo && (
+          <p class="formularz__demo">
+            <strong>Tryb demonstracyjny:</strong> ten formularz w koncepcji niczego nie wysyła.
+          </p>
+        )}
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value="Zapytanie ofertowe ze strony JAXA-POL" />
+        <div class="formularz__miodek" aria-hidden="true">
+          <label>Nie wypełniaj tego pola <input type="text" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="pola">
+          <div class="pole">
+            <label for="f-usluga">Rodzaj prac <span class="wym" aria-hidden="true">*</span></label>
+            <select id="f-usluga" name="rodzaj_prac" required data-pole-usluga>
+              <option value="">– wybierz –</option>
+              {uslugi.map((u) => <option value={u.id}>{u.tytul}</option>)}
+            </select>
+            <p class="pole__blad" id="f-usluga-blad">Wybierz rodzaj prac.</p>
+          </div>
+          <div class="pole">
+            <label for="f-obiekt">Rodzaj obiektu</label>
+            <select id="f-obiekt" name="rodzaj_obiektu">
+              <option value="">– wybierz –</option>
+              {rodzajeObiektu.map((r) => <option>{r}</option>)}
+            </select>
+          </div>
+          <div class="pole">
+            <label for="f-lokalizacja">Lokalizacja <span class="wym" aria-hidden="true">*</span></label>
+            <input id="f-lokalizacja" name="lokalizacja" type="text" required autocomplete="address-level2" placeholder="np. Poznań, Wilda" />
+            <p class="pole__blad" id="f-lokalizacja-blad">Podaj miejscowość.</p>
+          </div>
+          <div class="pole">
+            <label for="f-wielkosc">Orientacyjna powierzchnia / kubatura</label>
+            <input id="f-wielkosc" name="wielkosc" type="text" placeholder="np. 1200 m² lub 4000 m³" />
+          </div>
+          <div class="pole">
+            <label for="f-termin">Planowany termin</label>
+            <input id="f-termin" name="termin" type="text" placeholder="np. marzec 2027" />
+          </div>
+          <div class="pole">
+            <label for="f-imie">Imię i nazwisko / firma <span class="wym" aria-hidden="true">*</span></label>
+            <input id="f-imie" name="nazwa" type="text" required autocomplete="name" />
+            <p class="pole__blad" id="f-imie-blad">Podaj imię i nazwisko lub nazwę firmy.</p>
+          </div>
+          <div class="pole">
+            <label for="f-tel">Telefon <span class="wym" aria-hidden="true">*</span></label>
+            <input id="f-tel" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" />
+            <p class="pole__blad" id="f-tel-blad">Podaj numer telefonu (min. 9 cyfr).</p>
+          </div>
+          <div class="pole">
+            <label for="f-email">E-mail</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <p class="pole__blad" id="f-email-blad">Sprawdź adres e-mail.</p>
+          </div>
+          <div class="pole pole--pelne">
+            <label for="f-opis">Opis prac <span class="wym" aria-hidden="true">*</span></label>
+            <textarea id="f-opis" name="opis" rows="5" required data-pole-opis placeholder="Co jest do wyburzenia / wykopania? Dojazd, media, ograniczenia na placu…"></textarea>
+            <p class="pole__blad" id="f-opis-blad">Opisz krótko zakres prac.</p>
+          </div>
+          <div class="pole pole--pelne">
+            <span class="pole__etykieta" id="f-zdjecia-et">Zdjęcia obiektu (opcjonalnie)</span>
+            <label class="plik" for="f-zdjecia">
+              <Ikona nazwa="aparat" rozmiar={28} />
+              <span data-plik-tekst>Dołącz zdjęcia – z telefonu lub komputera</span>
+            </label>
+            <input id="f-zdjecia" class="wizualnie-ukryte" name="zdjecia" aria-describedby="f-zdjecia-et" type="file" accept="image/*" multiple data-pole-plik />
+            {demo && <p class="pole__info">W wersji demonstracyjnej zdjęcia nie są wysyłane.</p>}
+          </div>
+          <div class="pole pole--pelne pole--zgoda">
+            <input id="f-zgoda" name="zgoda_rodo" type="checkbox" required />
+            <label for="f-zgoda">
+              Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie.
+              Szczegóły w <a href={url('polityka-prywatnosci/')}>polityce prywatności</a>.
+              <span class="wym" aria-hidden="true">*</span>
+            </label>
+            <p class="pole__blad" id="f-zgoda-blad">Zgoda jest potrzebna, żebyśmy mogli odpowiedzieć.</p>
+          </div>
+        </div>
+
+        <div class="formularz__stopka">
+          <button class="btn" type="submit">Wyślij zapytanie <Ikona nazwa="strzalka" /></button>
+          <p class="formularz__wym"><span aria-hidden="true">*</span> pola wymagane</p>
+        </div>
+        <div class="formularz__wynik" role="status" aria-live="polite" tabindex="-1" data-wynik hidden></div>
+      </form>
+
+      <aside class="dane pokaz" aria-label="Dane kontaktowe">
+        <div class="dane__blok dane__blok--ciemny">
+          <p class="dane__etykieta">Telefon kontaktowy</p>
+          <a class="dane__duzy" href={telHref(site.telefonGlowny)}><Ikona nazwa="telefon" rozmiar={26} /> {site.telefonGlowny}</a>
+          <p class="dane__etykieta">Biuro</p>
+          <ul class="dane__lista">
+            {site.telefonyBiura.map((t) => <li><a href={telHref(t)}>tel. {t}</a></li>)}
+            <li>faks {site.faks}</li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          </ul>
+        </div>
+        <div class="dane__blok">
+          <p class="dane__etykieta">Adres</p>
+          <address>
+            <strong>{site.nazwaKrotka}</strong><br />
+            {site.adres.ulica}<br />
+            {site.adres.kod} {site.adres.miasto}
+          </address>
+          <a class="btn btn--obrys btn--maly" href={site.adres.mapy} target="_blank" rel="noopener">
+            <Ikona nazwa="pinezka" rozmiar={20} /> Otwórz w Mapach
+          </a>
+        </div>
+        <div class="dane__blok">
+          <p class="dane__etykieta">Sprzedaż gruzu i materiałów</p>
+          <p class="dane__osoba">{site.sprzedaz.osoba}</p>
+          <a class="dane__tel" href={telHref(site.sprzedaz.telefon)}>{site.sprzedaz.telefon}</a>
+          <p class="dane__male">Odbiór: {site.sprzedaz.adres}</p>
+        </div>
+      </aside>
+    </div>
+
+    {site.sekcje.faq && (
+      <div class="faq pokaz">
+        <h2 class="faq__tytul">Najczęstsze pytania</h2>
+        <div class="faq__lista">
+          {faq.map((f) => (
+            <details class="faq__poz">
+              <summary>{f.pytanie}<Ikona nazwa="plus" rozmiar={22} /></summary>
+              <p>{f.odpowiedz}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .kontakt__tel-inline { font-weight: 700; color: var(--czerwien); white-space: nowrap; }
+  .kontakt__siatka { display: grid; gap: 2rem; }
+  @media (min-width: 1000px) { .kontakt__siatka { grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: start; } }
+
+  .formularz {
+    background: var(--beton);
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    border-top: 6px solid var(--czerwien);
+  }
+  .formularz__demo {
+    background: var(--zolty);
+    color: var(--grafit);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+  .formularz__miodek { position: absolute; left: -9999px; }
+  .pola { display: grid; gap: 1.1rem 1.25rem; }
+  @media (min-width: 640px) { .pola { grid-template-columns: 1fr 1fr; } .pole--pelne { grid-column: 1 / -1; } }
+  .pole { display: flex; flex-direction: column; gap: 0.35rem; position: relative; }
+  .pole > label, .pole__etykieta { font-weight: 600; font-size: 0.98rem; }
+  .wym { color: var(--czerwien); }
+  .pole input:not([type='checkbox']), .pole select, .pole textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #a9aca8;
+    border-radius: var(--r);
+    background: var(--bialy);
+    font-size: 1rem;
+  }
+  .pole textarea { resize: vertical; min-height: 8rem; }
+  .pole input:focus, .pole select:focus, .pole textarea:focus { border-color: var(--grafit); outline: 3px solid var(--zolty); outline-offset: 0; }
+  .pole__blad { display: none; margin: 0; color: var(--czerwien-ciemna); font-size: 0.9rem; font-weight: 600; }
+  .pole.blad .pole__blad { display: block; }
+  .pole.blad input, .pole.blad select, .pole.blad textarea { border-color: var(--czerwien); border-width: 2px; }
+  .pole__info { margin: 0; font-size: 0.85rem; color: var(--tekst-2); }
+
+  .plik {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem;
+    border: 2px dashed #a9aca8;
+    background: var(--bialy);
+    cursor: pointer;
+    font-weight: 500 !important;
+    color: var(--tekst-2);
+    transition: border-color 0.2s;
+  }
+  .plik :global(.ikona) { color: var(--czerwien); flex: none; }
+  .plik:hover { border-color: var(--grafit); }
+  :global(.wizualnie-ukryte:focus-visible) + .plik, .plik:has(+ input:focus-visible) { outline: 3px solid var(--grafit); }
+
+  .pole--zgoda { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; }
+  .pole--zgoda input { width: 1.35rem; height: 1.35rem; margin-top: 0.2rem; accent-color: var(--czerwien); flex: none; }
+  .pole--zgoda label { flex: 1; font-weight: 400 !important; font-size: 0.95rem; line-height: 1.5; }
+  .pole--zgoda .pole__blad { flex-basis: 100%; }
+
+  .formularz__stopka { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+  .formularz__wym { margin: 0; font-size: 0.9rem; color: var(--tekst-2); }
+  .formularz__wynik { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--bialy); border-left: 6px solid var(--grafit); }
+  .formularz__wynik.ok { border-left-color: #2e7d32; }
+  .formularz__wynik.blad { border-left-color: var(--czerwien); }
+  .formularz__wynik a { font-weight: 700; color: var(--czerwien); }
+  @media (max-width: 520px) { .formularz__stopka .btn { width: 100%; } }
+
+  .dane { display: grid; gap: 1rem; }
+  .dane__blok { padding: 1.5rem; border: 1px solid var(--linia); }
+  .dane__blok--ciemny { background: var(--grafit); color: var(--jasny); border-color: var(--grafit); }
+  .dane__etykieta {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tekst-2);
+  }
+  .dane__blok--ciemny .dane__etykieta { color: var(--jasny-2); }
+  .dane__duzy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    color: #fff;
+    text-decoration: none;
+  }
+  .dane__duzy :global(.ikona) { color: var(--czerwien-jasna); }
+  .dane__duzy:hover { color: var(--zolty); }
+  .dane__lista { list-style: none; display: grid; gap: 0.3rem; }
+  .dane__lista a { text-decoration: none; border-bottom: 1px solid var(--linia-ciemna); }
+  .dane__lista a:hover { border-color: var(--zolty); }
+  address { font-style: normal; margin-bottom: 1.1rem; line-height: 1.55; }
+  .dane__osoba { margin: 0; font-family: var(--f-naglowki); font-weight: 700; font-size: 1.4rem; text-transform: uppercase; }
+  .dane__tel { font-family: var(--f-naglowki); font-weight: 700; font-size: 1.6rem; color: var(--czerwien); text-decoration: none; }
+  .dane__male { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--tekst-2); }
+
+  .faq { margin-top: clamp(3.5rem, 7vw, 5.5rem); display: grid; gap: 1.5rem; }
+  @media (min-width: 1000px) { .faq { grid-template-columns: 1fr 2fr; gap: 3rem; } }
+  .faq__tytul { font-size: clamp(2rem, 4vw, 2.75rem); }
+  .faq__lista { border-top: 2px solid var(--grafit); }
+  .faq__poz { border-bottom: 1px solid var(--linia); }
+  .faq__poz summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    min-height: 48px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__poz summary::-webkit-details-marker { display: none; }
+  .faq__poz summary :global(.ikona) { flex: none; color: var(--czerwien); transition: transform 0.25s; }
+  .faq__poz[open] summary :global(.ikona) { transform: rotate(45deg); }
+  .faq__poz summary:hover { color: var(--czerwien); }
+  .faq__poz p { color: var(--tekst-2); max-width: 70ch; padding-bottom: 0.5rem; }
+</style>
+
+<script>
+  import { site } from '../data/site';
+
+  const form = document.querySelector<HTMLFormElement>('[data-formularz]');
+  const usluga = document.querySelector<HTMLSelectElement>('[data-pole-usluga]');
+  const opis = document.querySelector<HTMLTextAreaElement>('[data-pole-opis]');
+
+  // Wypełnianie formularza z kart usług i sekcji materiałów
+  const wypelnij = (u?: string, o?: string) => {
+    if (usluga && u) usluga.value = u;
+    if (opis && o) opis.value = o;
+  };
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement).closest<HTMLElement>('[data-usluga]');
+    if (link) wypelnij(link.dataset.usluga);
+  });
+  window.addEventListener('wypelnij-zapytanie', (e) => {
+    const d = (e as CustomEvent<{ usluga: string; opis: string }>).detail;
+    wypelnij(d.usluga, d.opis);
+  });
+
+  // Nazwy wybranych plików
+  const plik = document.querySelector<HTMLInputElement>('[data-pole-plik]');
+  const plikTekst = document.querySelector<HTMLElement>('[data-plik-tekst]');
+  plik?.addEventListener('change', () => {
+    const n = plik.files?.length ?? 0;
+    if (plikTekst) plikTekst.textContent = n ? `Wybrano zdjęć: ${n}` : 'Dołącz zdjęcia – z telefonu lub komputera';
+  });
+
+  if (form) {
+    const wynik = form.querySelector<HTMLElement>('[data-wynik]')!;
+    const pola = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type=hidden]):not([name=botcheck]), select, textarea')];
+
+    const sprawdz = (el: (typeof pola)[number]) => {
+      const kontener = el.closest('.pole');
+      if (!kontener) return true;
+      if (el.type === 'tel') {
+        const cyfry = el.value.replace(/\D/g, '').length;
+        el.setCustomValidity(el.value && cyfry < 9 ? 'Za krótki numer' : '');
+      }
+      const ok = el.checkValidity();
+      kontener.classList.toggle('blad', !ok);
+      const bladId = `${el.id}-blad`;
+      if (document.getElementById(bladId)) {
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok) el.setAttribute('aria-describedby', bladId);
+        else el.removeAttribute('aria-describedby');
+      }
+      return ok;
+    };
+    pola.forEach((el) => {
+      el.addEventListener('input', () => el.closest('.pole.blad') && sprawdz(el));
+      el.addEventListener('change', () => el.closest('.pole.blad') && sprawdz(el));
+    });
+
+    const pokaz = (klasa: 'ok' | 'blad', html: string) => {
+      wynik.hidden = false;
+      wynik.className = `formularz__wynik ${klasa}`;
+      wynik.innerHTML = html;
+      wynik.focus();
+    };
+    const tel = site.telefonGlowny;
+    const telLink = `<a href="tel:+48${tel.replace(/\s/g, '')}">${tel}</a>`;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const wyniki = pola.map(sprawdz);
+      if (wyniki.includes(false)) {
+        const pierwszy = pola[wyniki.indexOf(false)];
+        pierwszy.focus();
+        return;
+      }
+      if ((form.elements.namedItem('botcheck') as HTMLInputElement)?.value) return;
+
+      if (form.dataset.demo === 'tak') {
+        pokaz(
+          'ok',
+          `<strong>To wersja demonstracyjna – zapytanie nie zostało wysłane.</strong><br>Na prawdziwej stronie trafi ono do biura JAXA-POL. Teraz najszybciej: zadzwoń ${telLink}.`,
+        );
+        return;
+      }
+      const przycisk = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (przycisk) przycisk.disabled = true;
+      try {
+        const dane = new FormData(form);
+        dane.delete('zdjecia');
+        const odp = await fetch(form.action, { method: 'POST', body: dane, headers: { Accept: 'application/json' } });
+        const json = await odp.json();
+        if (!odp.ok || !json.success) throw new Error();
+        form.reset();
+        pokaz('ok', '<strong>Dziękujemy, zapytanie zostało wysłane.</strong><br>Odezwiemy się najszybciej, jak to możliwe.');
+      } catch {
+        pokaz('blad', `<strong>Nie udało się wysłać zapytania.</strong><br>Spróbuj ponownie albo zadzwoń: ${telLink}.`);
+      } finally {
+        if (przycisk) przycisk.disabled = false;
+      }
+    });
+  }
+</script>

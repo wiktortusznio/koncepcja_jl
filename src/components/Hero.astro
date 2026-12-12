@@ -1,0 +1,200 @@
+---
+import Foto from './Foto.astro';
+import Ikona from './Ikona.astro';
+import Maszyna from './Maszyna.astro';
+import { site, atuty, uslugi } from '../data/site';
+import { realizacje } from '../data/realizacje';
+import { url } from '../lib/url';
+
+const ikonyAtutow = ['rok', 'transport', 'bhp'];
+const liczby = [
+  { wartosc: site.odRoku, od: 1960, opis: 'rok wejścia na rynek budowlany', przed: 'od' },
+  { wartosc: uslugi.length, od: 0, opis: 'usług i działów sprzedaży w jednej firmie' },
+  { wartosc: realizacje.length, od: 0, opis: 'wybranych realizacji – zobacz na mapie' },
+];
+---
+<section class="hero" aria-labelledby="hero-tytul">
+  <Foto nazwa="hero" alt="Koparka JAXA-POL przy rozbiórce obiektu" proporcje="auto" eager class="hero__tlo" sizes="100vw">
+    <Maszyna slot="zaslepka" typ="koparka" class="hero__sylwetka" />
+  </Foto>
+  <div class="kontener hero__siatka">
+    <div class="hero__tresc">
+      <p class="hero__plakietka">Od {site.odRoku} roku</p>
+      <h1 id="hero-tytul">
+        Wyburzenia,<br />rozbiórki i&nbsp;roboty ziemne
+        <span class="hero__akcent">w całej Polsce</span>
+      </h1>
+      <p class="hero__lead">
+        Wyburzamy budynki i obiekty inżynieryjne – mosty, wiadukty, kominy. Wykonujemy wykopy
+        i stabilizację podłoża, kruszymy gruz betonowy i ceglany. Z własnym transportem,
+        z Poznania na budowy w całym kraju.
+      </p>
+      <div class="hero__przyciski">
+        <a class="btn" href="#wycena">Zapytaj o wycenę <Ikona nazwa="strzalka" /></a>
+        <a class="btn btn--obrys" href="#realizacje">Zobacz realizacje</a>
+      </div>
+    </div>
+    <ul class="hero__atuty" aria-label="Dlaczego JAXA-POL">
+      {atuty.map((a, i) => (
+        <li class="atut">
+          <Ikona nazwa={ikonyAtutow[i]} rozmiar={34} />
+          <div>
+            <h2 class="atut__tytul">{a.tytul}</h2>
+            <p>{a.tekst}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<div class="liczby">
+  <div class="paski" aria-hidden="true"></div>
+  <div class="kontener">
+    <ul class="liczby__lista">
+      {liczby.map((l) => (
+        <li>
+          <span class="liczby__wartosc">
+            {l.przed && <span class="liczby__przed">{l.przed}</span>}
+            <span data-licznik={l.wartosc} data-od={l.od}>{l.wartosc}</span>
+          </span>
+          <span class="liczby__opis">{l.opis}</span>
+        </li>
+      ))}
+      <li>
+        <span class="liczby__wartosc liczby__wartosc--slowo">cała Polska</span>
+        <span class="liczby__opis">własna baza transportowa, otwarci na inwestorów zagranicznych</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(85vh, 860px);
+    min-height: min(85svh, 860px);
+    display: flex;
+    align-items: flex-end;
+    color: #fff;
+    background: var(--grafit);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .hero :global(.hero__tlo) {
+    position: absolute !important;
+    inset: 0;
+    z-index: -2;
+    aspect-ratio: auto !important;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(22 24 27 / 0.92) 0%, rgb(22 24 27 / 0.7) 45%, rgb(22 24 27 / 0.35) 100%),
+      linear-gradient(0deg, rgb(22 24 27 / 0.85) 0%, transparent 45%);
+  }
+  .hero :global(.hero__sylwetka) {
+    position: absolute;
+    right: -4%;
+    bottom: 6%;
+    width: min(78%, 900px);
+    color: rgb(255 255 255 / 0.06);
+    --mt: #2a2e33;
+  }
+  .hero__siatka {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .hero__plakietka {
+    display: inline-block;
+    margin: 0 0 1.25rem;
+    padding: 0.35rem 0.75rem;
+    background: var(--zolty);
+    color: var(--grafit);
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 9.5vw, 5.6rem);
+    line-height: 0.95;
+    max-width: 14ch;
+  }
+  .hero__akcent { display: block; color: var(--czerwien-jasna); }
+  .hero__lead {
+    margin: 1.5rem 0 2rem;
+    max-width: 52ch;
+    font-size: clamp(1.0625rem, 1.6vw, 1.2rem);
+    color: rgb(255 255 255 / 0.86);
+  }
+  .hero__przyciski { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .hero__atuty { list-style: none; display: grid; gap: 0.75rem; }
+  .atut {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.25rem;
+    background: rgb(22 24 27 / 0.72);
+    border-left: 4px solid var(--czerwien);
+    backdrop-filter: blur(2px);
+  }
+  .atut :global(.ikona) { flex: none; color: var(--zolty); }
+  .atut__tytul {
+    font-size: 1.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.2rem;
+  }
+  .atut p { margin: 0; font-size: 0.95rem; color: rgb(255 255 255 / 0.78); line-height: 1.45; }
+
+  @media (max-width: 599px) {
+    .hero__przyciski .btn { flex: 1 1 100%; }
+    .hero__atuty { display: none; }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .hero__atuty { grid-template-columns: repeat(3, 1fr); }
+    .atut { flex-direction: column; }
+  }
+  @media (min-width: 1024px) {
+    .hero__siatka { grid-template-columns: 1fr 360px; align-items: end; gap: 4rem; }
+  }
+
+  /* Pasek liczb */
+  .liczby { background: var(--grafit); color: var(--jasny); }
+  .liczby__lista {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem 1.5rem;
+    padding-block: 2.25rem;
+  }
+  .liczby__lista li { display: flex; flex-direction: column; gap: 0.35rem; }
+  .liczby__wartosc {
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    line-height: 1;
+    color: var(--czerwien-jasna);
+    font-variant-numeric: tabular-nums;
+  }
+  .liczby__przed {
+    font-size: 0.45em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--jasny-2);
+    margin-right: 0.3rem;
+  }
+  .liczby__wartosc--slowo { text-transform: uppercase; font-size: clamp(1.9rem, 4.4vw, 2.9rem); padding-top: 0.25em; }
+  .liczby__opis { font-size: 0.95rem; color: var(--jasny-2); line-height: 1.4; max-width: 26ch; }
+  @media (min-width: 900px) {
+    .liczby__lista { grid-template-columns: repeat(4, 1fr); padding-block: 2.75rem; }
+    .liczby__lista li + li { border-left: 1px solid var(--linia-ciemna); padding-left: 1.5rem; }
+  }
+</style>

@@ -1,0 +1,39 @@
+<script>
+  // Pojawianie się sekcji i liczniki (tylko prawdziwe wartości).
+  const spokojnie = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const elementy = document.querySelectorAll<HTMLElement>('.pokaz');
+  const liczniki = document.querySelectorAll<HTMLElement>('[data-licznik]');
+
+  const licz = (el: HTMLElement) => {
+    const cel = Number(el.dataset.licznik);
+    const od = Number(el.dataset.od ?? 0);
+    const czas = 1200;
+    const start = performance.now();
+    const krok = (t: number) => {
+      const p = Math.min(1, (t - start) / czas);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(od + (cel - od) * e));
+      if (p < 1) requestAnimationFrame(krok);
+    };
+    requestAnimationFrame(krok);
+  };
+
+  if (spokojnie || !('IntersectionObserver' in window)) {
+    elementy.forEach((el) => el.classList.add('widoczne'));
+  } else {
+    const obs = new IntersectionObserver(
+      (wpisy) => {
+        wpisy.forEach((w) => {
+          if (!w.isIntersecting) return;
+          const el = w.target as HTMLElement;
+          if (el.hasAttribute('data-licznik')) licz(el);
+          else el.classList.add('widoczne');
+          obs.unobserve(el);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+    elementy.forEach((el) => obs.observe(el));
+    liczniki.forEach((el) => obs.observe(el));
+  }
+</script>

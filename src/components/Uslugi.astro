@@ -1,0 +1,171 @@
+---
+import Foto from './Foto.astro';
+import Ikona from './Ikona.astro';
+import { uslugi } from '../data/site';
+---
+<section class="sekcja uslugi" id="uslugi" aria-labelledby="uslugi-tytul">
+  <div class="kontener">
+    <header class="naglowek-sekcji pokaz">
+      <div>
+        <p class="etykieta">Usługi i sprzedaż</p>
+        <h2 id="uslugi-tytul">Od wyburzenia <span class="akcent">po gotowy teren</span></h2>
+      </div>
+      <p>
+        Wyburzamy, rozbieramy, kopiemy i stabilizujemy grunt. Materiał z rozbiórek kruszymy
+        i sprzedajemy. Rozwiń kartę, żeby zobaczyć pełny zakres prac.
+      </p>
+    </header>
+
+    <ul class="uslugi__siatka">
+      {uslugi.map((u, i) => (
+        <li class="karta pokaz" data-karta>
+          <Foto nazwa={u.zdjecie} alt={u.tytul} proporcje="16 / 10" class="karta__foto" sizes="(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw" szer={800} wys={500}>
+            <span class:list={['karta__tag', { 'karta__tag--sprzedaz': u.tag === 'Sprzedaż' }]}>{u.tag}</span>
+          </Foto>
+          <div class="karta__tresc">
+            <div class="karta__gora">
+              <span class="karta__ikona"><Ikona nazwa={u.ikona} rozmiar={36} /></span>
+              <span class="karta__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3>{u.tytul}</h3>
+            <p class="karta__krotko">{u.krotko}</p>
+            <button
+              class="karta__rozwin"
+              type="button"
+              aria-expanded="false"
+              aria-controls={`usluga-${u.id}`}
+              data-rozwin
+            >
+              <span data-etykieta>Zakres prac</span>
+              <Ikona nazwa="plus" rozmiar={20} />
+            </button>
+            <div class="karta__szczegoly" id={`usluga-${u.id}`} hidden>
+              <ul>
+                {u.szczegoly.map((s) => <li>{s}</li>)}
+              </ul>
+              {u.dopisek && <p class="karta__dopisek">{u.dopisek}</p>}
+              <a class="karta__link" href="#wycena" data-usluga={u.id}>
+                {u.tag === 'Sprzedaż' ? 'Zapytaj o dostępność' : 'Zapytaj o wycenę'}
+                <Ikona nazwa="strzalka" rozmiar={18} />
+              </a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .uslugi__siatka {
+    list-style: none;
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (min-width: 700px) { .uslugi__siatka { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .uslugi__siatka { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
+
+  .karta {
+    background: var(--bialy);
+    border: 1px solid var(--linia);
+    border-top: 4px solid var(--grafit);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .karta:hover { box-shadow: var(--cien); border-top-color: var(--czerwien); }
+  .karta :global(.karta__foto img) { transition: transform 0.5s ease; }
+  .karta:hover :global(.karta__foto img) { transform: scale(1.04); }
+  .karta__tag {
+    position: absolute;
+    left: 0; top: 0;
+    padding: 0.3rem 0.7rem;
+    background: var(--grafit);
+    color: #fff;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .karta__tag--sprzedaz { background: var(--zolty); color: var(--grafit); }
+
+  .karta__tresc { padding: 1.25rem 1.4rem 1.4rem; }
+  .karta__gora { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.9rem; }
+  .karta__ikona { color: var(--czerwien); }
+  .karta__nr {
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--beton-2);
+    -webkit-text-stroke: 1px var(--tekst-2);
+    letter-spacing: 0.04em;
+  }
+  .karta h3 { font-size: 1.75rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .karta__krotko { color: var(--tekst-2); margin-bottom: 1.1rem; }
+
+  .karta__rozwin {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+    min-height: 48px;
+    border: 0;
+    border-top: 1px solid var(--linia);
+    background: none;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: left;
+  }
+  .karta__rozwin :global(.ikona) { color: var(--czerwien); transition: transform 0.25s; }
+  .karta__rozwin[aria-expanded='true'] :global(.ikona) { transform: rotate(45deg); }
+  .karta__rozwin:hover { color: var(--czerwien); }
+
+  .karta__szczegoly { padding-top: 0.25rem; }
+  .karta__szczegoly ul { list-style: none; display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .karta__szczegoly li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  .karta__szczegoly li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0.5em;
+    width: 8px; height: 8px;
+    background: var(--zolty);
+  }
+  .karta__dopisek { font-size: 0.9rem; color: var(--tekst-2); font-style: italic; margin-bottom: 1rem; }
+  .karta__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--czerwien);
+    text-decoration: none;
+  }
+  .karta__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-rozwin]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const panel = document.getElementById(btn.getAttribute('aria-controls')!);
+      const otwarte = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!otwarte));
+      if (panel) panel.hidden = otwarte;
+      const et = btn.querySelector('[data-etykieta]');
+      if (et) et.textContent = otwarte ? 'Zakres prac' : 'Zwiń';
+    });
+  });
+</script>

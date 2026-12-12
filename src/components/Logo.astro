@@ -1,0 +1,36 @@
+---
+interface Props { jasne?: boolean }
+const { jasne = false } = Astro.props;
+---
+<span class:list={['logo', { 'logo--jasne': jasne }]}>
+  <span class="logo__znak">JAXA<span class="logo__kreska" aria-hidden="true"></span>POL</span>
+  <span class="logo__dopisek">Sp. z o.o.</span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: baseline; gap: 0.45rem; line-height: 1; white-space: nowrap; }
+  .logo__znak {
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 1.85rem;
+    letter-spacing: 0.01em;
+    color: var(--czerwien);
+    display: inline-flex;
+    align-items: center;
+  }
+  .logo__kreska {
+    display: inline-block;
+    width: 0.38em; height: 0.13em;
+    background: currentColor;
+    margin: 0 0.06em;
+    transform: skewX(-12deg);
+  }
+  .logo__dopisek {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tekst-2);
+    letter-spacing: 0.04em;
+  }
+  .logo--jasne .logo__znak { color: var(--czerwien-jasna); }
+  .logo--jasne .logo__dopisek { color: var(--jasny-2); }
+</style>
