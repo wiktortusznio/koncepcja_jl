@@ -1,0 +1,33 @@
+---
+import Baza from '../layouts/Baza.astro';
+import PasekKoncepcji from '../components/PasekKoncepcji.astro';
+import Naglowek from '../components/Naglowek.astro';
+import Hero from '../components/Hero.astro';
+import Uslugi from '../components/Uslugi.astro';
+import Realizacje from '../components/Realizacje.astro';
+import WyburzenieCzyRozbiorka from '../components/WyburzenieCzyRozbiorka.astro';
+import ParkMaszynowy from '../components/ParkMaszynowy.astro';
+import Materialy from '../components/Materialy.astro';
+import Referencje from '../components/Referencje.astro';
+import Kontakt from '../components/Kontakt.astro';
+import Stopka from '../components/Stopka.astro';
+import Ruch from '../components/Ruch.astro';
+import { site } from '../data/site';
+const s = site.sekcje;
+---
+<Baza schema>
+  <PasekKoncepcji />
+  <Naglowek />
+  <main id="tresc" tabindex="-1">
+    <Hero />
+    <Uslugi />
+    {s.realizacje && <Realizacje />}
+    {s.wyburzenieCzyRozbiorka && <WyburzenieCzyRozbiorka />}
+    {s.parkMaszynowy && <ParkMaszynowy />}
+    {s.materialy && <Materialy />}
+    {s.referencje && <Referencje />}
+    <Kontakt />
+  </main>
+  <Stopka />
+  <Ruch />
+</Baza>

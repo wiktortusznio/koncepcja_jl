@@ -1,0 +1,86 @@
+---
+import Maszyna from './Maszyna.astro';
+import { sprzet } from '../data/site';
+---
+<section class="sekcja park" id="sprzet" aria-labelledby="park-tytul">
+  <div class="kontener">
+    <header class="naglowek-sekcji pokaz">
+      <div>
+        <p class="etykieta">Park maszynowy</p>
+        <h2 id="park-tytul">Własny sprzęt <span class="akcent">i własny transport</span></h2>
+      </div>
+      <p>
+        Koparki z młotem i szczęką wyburzeniową, wywrotki i ciągniki z naczepami. Dzięki własnej
+        bazie transportowej obsługujemy budowy w całej Polsce.
+        <span class="brak">[DO POTWIERDZENIA: aktualny wykaz]</span>
+      </p>
+    </header>
+
+    <ul class="park__lista">
+      {sprzet.map((s, i) => (
+        <li class:list={['maszyna-karta pokaz', { 'maszyna-karta--duza': i === 2 }]}>
+          <div class="maszyna-karta__rys">
+            <Maszyna typ={s.id} />
+          </div>
+          <div class="maszyna-karta__opis">
+            <h3>{s.nazwa}</h3>
+            <p>{s.opis}</p>
+            <p class="maszyna-karta__marki">{s.marki}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .park__lista { list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 640px) {
+    .park__lista { grid-template-columns: repeat(2, 1fr); }
+    .maszyna-karta--duza { grid-column: 1 / -1; order: -1; }
+  }
+  @media (min-width: 1100px) {
+    .park__lista { grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+    .maszyna-karta { grid-column: span 2; }
+    .maszyna-karta--duza { grid-column: span 4; order: -1; }
+  }
+
+  .maszyna-karta {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--linia);
+    background: var(--bialy);
+    transition: border-color 0.2s;
+  }
+  .maszyna-karta:hover { border-color: var(--grafit); }
+  .maszyna-karta__rys {
+    background: var(--beton);
+    padding: 1.5rem 1.25rem 0.75rem;
+    border-bottom: 4px solid var(--zolty);
+    color: var(--grafit);
+    --mt: var(--beton);
+  }
+  .maszyna-karta__rys :global(.maszyna) { width: 100%; max-width: 300px; margin-inline: auto; transition: transform 0.4s ease; }
+  .maszyna-karta:hover .maszyna-karta__rys :global(.maszyna) { transform: translateX(6px); }
+  .maszyna-karta--duza .maszyna-karta__rys { color: var(--czerwien); }
+  .maszyna-karta__opis { padding: 1.25rem 1.4rem 1.4rem; }
+  .maszyna-karta h3 { font-size: 1.5rem; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .maszyna-karta p { margin: 0 0 0.5rem; color: var(--tekst-2); }
+  .maszyna-karta__marki {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--tekst) !important;
+  }
+  @media (min-width: 1100px) {
+    .maszyna-karta--duza { flex-direction: row; }
+    .maszyna-karta--duza .maszyna-karta__rys {
+      flex: 1.2;
+      display: flex;
+      align-items: center;
+      border-bottom: 0;
+      border-right: 4px solid var(--zolty);
+    }
+    .maszyna-karta--duza .maszyna-karta__rys :global(.maszyna) { max-width: 380px; }
+    .maszyna-karta--duza .maszyna-karta__opis { flex: 1; align-self: center; }
+  }
+</style>

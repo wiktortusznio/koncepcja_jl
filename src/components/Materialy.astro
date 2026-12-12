@@ -1,0 +1,190 @@
+---
+import Ikona from './Ikona.astro';
+import Foto from './Foto.astro';
+import { site, materialy, gruz } from '../data/site';
+import { telHref } from '../lib/url';
+---
+<section class="sekcja sekcja--ciemna materialy" id="materialy" aria-labelledby="materialy-tytul">
+  <div class="paski materialy__paski" aria-hidden="true"></div>
+  <div class="kontener">
+    <header class="materialy__naglowek pokaz">
+      <p class="etykieta">Sprzedaż – dla firm i osób prywatnych</p>
+      <h2 id="materialy-tytul">Gruz i materiały <span class="materialy__zolty">porozbiórkowe</span></h2>
+    </header>
+
+    <div class="materialy__siatka">
+      <div class="gruz pokaz">
+        <Foto nazwa="gruz" alt="Pokruszony gruz betonowy i ceglany na placu JAXA-POL" proporcje="16 / 9" class="gruz__foto" sizes="(min-width: 1000px) 40vw, 100vw" szer={800} wys={450} />
+        <h3>Gruz betonowy i ceglany</h3>
+        <ul class="gruz__rodzaje">
+          {gruz.map((g) => (
+            <li><strong>{g.nazwa}</strong><span>{g.opis}</span></li>
+          ))}
+        </ul>
+        <p>
+          Podsypka pod posadzki i nawierzchnie oraz kruszywo z recyklingu do budowy dróg
+          i utwardzania nawierzchni.
+        </p>
+        <p class="materialy__uwaga">Sprzedaż w zależności od dostępności.</p>
+        <a class="btn btn--obrys btn--maly" href="#wycena" data-pytaj-gruz>
+          Zapytaj o gruz <Ikona nazwa="strzalka" />
+        </a>
+      </div>
+
+      <div class="porozbiorkowe pokaz">
+        <h3>Materiały porozbiórkowe</h3>
+        <p class="porozbiorkowe__wstep">
+          Zaznacz, co Cię interesuje – dopiszemy to do zapytania.
+          <span class="materialy__uwaga">Dostępność zależy od stanu magazynu.</span>
+        </p>
+        <ul class="tagi" aria-label="Materiały porozbiórkowe">
+          {materialy.map((m) => (
+            <li><button type="button" class="tag" aria-pressed="false" data-material={m}>{m}</button></li>
+          ))}
+        </ul>
+
+        <div class="sprzedaz">
+          <div class="sprzedaz__kontakt">
+            <p class="sprzedaz__etykieta">Dział sprzedaży</p>
+            <p class="sprzedaz__osoba">{site.sprzedaz.osoba}</p>
+            <a class="sprzedaz__tel" href={telHref(site.sprzedaz.telefon)}>
+              <Ikona nazwa="telefon" rozmiar={22} /> {site.sprzedaz.telefon}
+            </a>
+            <p class="sprzedaz__adres"><Ikona nazwa="pinezka" rozmiar={20} /> Odbiór: {site.sprzedaz.adres}</p>
+          </div>
+          <a class="btn" href="#wycena" data-pytaj-materialy>
+            Zapytaj o dostępność <span class="tagi__licznik" data-licznik-tagow hidden></span>
+            <Ikona nazwa="strzalka" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .materialy { position: relative; padding-top: calc(var(--sekcja) + 10px); }
+  .materialy__paski { position: absolute; top: 0; left: 0; right: 0; }
+  .materialy__naglowek { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .materialy__zolty { color: var(--zolty); }
+
+  .materialy__siatka { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) {
+    .materialy__siatka { grid-template-columns: 1fr 1.35fr; gap: 3.5rem; }
+  }
+
+  h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); text-transform: uppercase; margin-bottom: 1rem; }
+
+  .gruz { border: 1px solid var(--linia-ciemna); padding: clamp(1.25rem, 3vw, 2rem); background: var(--grafit-2); }
+  .gruz :global(.gruz__foto) { margin: calc(-1 * clamp(1.25rem, 3vw, 2rem)) calc(-1 * clamp(1.25rem, 3vw, 2rem)) 1.5rem; }
+  .gruz__rodzaje { list-style: none; display: grid; gap: 0; margin-bottom: 1.25rem; border-top: 1px solid var(--linia-ciemna); }
+  .gruz__rodzaje li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--linia-ciemna);
+  }
+  .gruz__rodzaje strong { font-family: var(--f-naglowki); font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .gruz__rodzaje span { color: var(--jasny-2); text-align: right; }
+  .gruz p { color: var(--jasny-2); }
+  .materialy__uwaga { display: block; font-size: 0.9rem; font-style: italic; color: var(--zolty) !important; }
+
+  .porozbiorkowe__wstep { color: var(--jasny-2); margin-bottom: 1.25rem; }
+  .tagi { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--linia-ciemna);
+    border-radius: var(--r);
+    background: var(--grafit-2);
+    color: var(--jasny);
+    font-weight: 500;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .tag::before {
+    content: '+';
+    font-weight: 700;
+    color: var(--zolty);
+    width: 0.8em;
+  }
+  .tag:hover { border-color: var(--zolty); }
+  .tag[aria-pressed='true'] { background: var(--zolty); border-color: var(--zolty); color: var(--grafit); }
+  .tag[aria-pressed='true']::before { content: '✓'; color: var(--grafit); }
+
+  .sprzedaz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: var(--bialy);
+    color: var(--tekst);
+    border-left: 6px solid var(--czerwien);
+  }
+  .sprzedaz p { margin: 0; }
+  .sprzedaz__etykieta { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tekst-2); }
+  .sprzedaz__osoba { font-family: var(--f-naglowki); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; }
+  .sprzedaz__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.2rem 0 0.4rem;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 2rem;
+    color: var(--czerwien);
+    text-decoration: none;
+  }
+  .sprzedaz__tel:hover { text-decoration: underline; }
+  .sprzedaz__adres { display: flex; align-items: center; gap: 0.4rem; color: var(--tekst-2); }
+  .sprzedaz :global(:focus-visible) { outline-color: var(--grafit); }
+  .tagi__licznik {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem; height: 1.6rem;
+    padding: 0 0.35rem;
+    background: #fff;
+    color: var(--czerwien);
+    border-radius: 999px;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .tagi__licznik[hidden] { display: none; }
+  @media (max-width: 520px) { .sprzedaz .btn { width: 100%; } }
+</style>
+
+<script>
+  const tagi = [...document.querySelectorAll<HTMLButtonElement>('[data-material]')];
+  const licznik = document.querySelector<HTMLElement>('[data-licznik-tagow]');
+  tagi.forEach((t) =>
+    t.addEventListener('click', () => {
+      t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true'));
+      const ile = tagi.filter((x) => x.getAttribute('aria-pressed') === 'true').length;
+      if (licznik) {
+        licznik.hidden = ile === 0;
+        licznik.textContent = String(ile);
+      }
+    }),
+  );
+
+  const doFormularza = (usluga: string, opis: string) => {
+    window.dispatchEvent(new CustomEvent('wypelnij-zapytanie', { detail: { usluga, opis } }));
+  };
+  document.querySelector('[data-pytaj-materialy]')?.addEventListener('click', () => {
+    const wybrane = tagi.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.material);
+    doFormularza(
+      'materialy',
+      wybrane.length ? `Pytam o dostępność: ${wybrane.join(', ')}.` : 'Pytam o dostępność materiałów porozbiórkowych.',
+    );
+  });
+  document.querySelector('[data-pytaj-gruz]')?.addEventListener('click', () => {
+    doFormularza('gruz', 'Pytam o dostępność gruzu (betonowy / ceglany / mieszanka).');
+  });
+</script>

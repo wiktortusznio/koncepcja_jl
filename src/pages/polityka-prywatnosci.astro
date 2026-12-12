@@ -1,0 +1,32 @@
+---
+import Baza from '../layouts/Baza.astro';
+import PasekKoncepcji from '../components/PasekKoncepcji.astro';
+import Naglowek from '../components/Naglowek.astro';
+import Stopka from '../components/Stopka.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<Baza tytul="Polityka prywatności | JAXA-POL – koncepcja strony" opis="Polityka prywatności – wstępna koncepcja strony JAXA-POL przygotowana przez Witrynownię.">
+  <PasekKoncepcji />
+  <Naglowek />
+  <main id="tresc" tabindex="-1" class="sekcja">
+    <div class="kontener tekst">
+      <p class="etykieta">Informacje prawne</p>
+      <h1>Polityka prywatności</h1>
+      <p><span class="brak">[DO UZUPEŁNIENIA]</span> Pełna treść polityki prywatności zostanie przygotowana razem z firmą przed publikacją strony.</p>
+      <p>
+        Ta strona jest wstępną koncepcją przygotowaną przez Witrynownię i nie jest oficjalną stroną
+        {' '}{site.nazwa}. Formularz zapytania działa w trybie demonstracyjnym – nie wysyła ani nie zapisuje
+        żadnych danych. Strona nie używa plików cookies do śledzenia ani zewnętrznych czcionek.
+      </p>
+      <p>Administratorem danych na docelowej stronie będzie {site.nazwaPelna}, {site.adres.ulica}, {site.adres.kod} {site.adres.miasto}.</p>
+      <p><a class="btn" href={url('')}>Wróć na stronę główną</a></p>
+    </div>
+  </main>
+  <Stopka />
+</Baza>
+<style>
+  .tekst { max-width: 760px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.75rem); margin-bottom: 1.5rem; text-transform: uppercase; }
+  .tekst p { color: var(--tekst-2); }
+</style>

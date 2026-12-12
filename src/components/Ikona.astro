@@ -1,0 +1,50 @@
+---
+// Proste ikony liniowe rysowane na potrzeby tej strony.
+interface Props { nazwa: string; rozmiar?: number; class?: string }
+const { nazwa, rozmiar = 32, class: klasa = '' } = Astro.props;
+const ikony: Record<string, string> = {
+  wyburzenia:
+    '<path d="M4 28V12h9v16"/><path d="M13 28V6h8v7"/><path d="M21 13l3 2-2 3 3 2"/><path d="M7 16h3M7 20h3M16 10h2M16 14h2M16 18h2"/><rect x="24" y="22" width="3" height="3" transform="rotate(20 25.5 23.5)"/><rect x="26" y="15" width="2.5" height="2.5" transform="rotate(-15 27 16)"/><path d="M2 28h28"/>',
+  ziemne:
+    '<path d="M2 26h28"/><path d="M4 26c3-3 6-4 10-4s6 2 9 4"/><path d="M9 9l9-4 5 7"/><path d="M23 12l3 5-6 2-2-4z"/><circle cx="9" cy="9" r="1.5"/>',
+  wykopy:
+    '<path d="M2 10h7l3 12h8l3-12h7"/><path d="M12 22h8"/><path d="M5 6v8M27 6v8"/><path d="M5 6h4M23 6h4" stroke-dasharray="2 2"/><path d="M16 12v6M14 16l2 2 2-2"/>',
+  stabilizacja:
+    '<path d="M2 18h28M2 23h28M2 28h28"/><path d="M6 23v5M12 18v5M18 23v5M24 18v5"/><circle cx="16" cy="9" r="4"/><path d="M16 9h10v4"/>',
+  gruz:
+    '<path d="M3 27l5-8 4 2 3-6 5 4 4-3 5 11z"/><path d="M8 19l2 8M15 15l1 12M20 19l-1 8"/>',
+  materialy:
+    '<rect x="4" y="5" width="11" height="15"/><path d="M9.5 5v15M4 12.5h11"/><path d="M18 23l11-4v4l-11 4z"/><path d="M18 23v4"/><path d="M3 28h12"/>',
+  rok:
+    '<rect x="4" y="6" width="24" height="22"/><path d="M4 12h24M10 3v6M22 3v6"/><path d="M10 18h3v6M18 18h4l-3 6"/>',
+  transport:
+    '<path d="M2 22V10h16v12"/><path d="M18 14h6l5 5v3h-3"/><circle cx="8" cy="24" r="2.5"/><circle cx="23" cy="24" r="2.5"/><path d="M10.5 24h10M2 22h3"/>',
+  bhp:
+    '<path d="M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z"/><path d="M11 16l4 4 7-8"/>',
+  strzalka: '<path d="M5 16h21M19 9l7 7-7 7"/>',
+  telefon:
+    '<path d="M9 4l4 6-3 3c1.5 3.5 4.5 6.5 8 8l3-3 6 4-2 5c-10 0-20-10-20-20z"/>',
+  pinezka: '<path d="M16 29s9-9 9-15a9 9 0 0 0-18 0c0 6 9 15 9 15z"/><circle cx="16" cy="14" r="3"/>',
+  mail: '<rect x="3" y="7" width="26" height="18"/><path d="M3 8l13 10L29 8"/>',
+  plus: '<path d="M16 6v20M6 16h20"/>',
+  menu: '<path d="M4 9h24M4 16h24M4 23h24"/>',
+  zamknij: '<path d="M7 7l18 18M25 7L7 25"/>',
+  plik: '<path d="M7 3h12l6 6v20H7z"/><path d="M19 3v6h6"/><path d="M11 17h10M11 21h10M11 13h4"/>',
+  fb: '<path d="M18 29V17h4l1-5h-5V9c0-1.5.5-2.5 2.5-2.5H23V2.3C22.5 2.2 21 2 19 2c-4 0-6.5 2.5-6.5 6.8V12H8.5v5h4v12"/>',
+  aparat: '<path d="M3 10h6l2-3h10l2 3h6v16H3z"/><circle cx="16" cy="17" r="5"/>',
+};
+---
+<svg
+  class:list={['ikona', klasa]}
+  width={rozmiar}
+  height={rozmiar}
+  viewBox="0 0 32 32"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+  focusable="false"
+  set:html={ikony[nazwa] ?? ''}
+/>

@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import Ikona from './Ikona.astro';
+import { site, uslugi } from '../data/site';
+import { url, telHref } from '../lib/url';
+const start = url('');
+---
+<footer class="stopka">
+  <div class="kontener">
+    <div class="stopka__siatka">
+      <div class="stopka__firma">
+        <Logo jasne />
+        <p>{site.nazwaPelna}<br />{site.adres.ulica}, {site.adres.kod} {site.adres.miasto}</p>
+        <p class="stopka__od">Na rynku budowlanym od {site.odRoku} roku.</p>
+      </div>
+      <nav aria-label="Usługi – stopka">
+        <p class="stopka__tytul">Usługi i sprzedaż</p>
+        <ul>{uslugi.map((u) => <li><a href={`${start}#uslugi`}>{u.tytul}</a></li>)}</ul>
+      </nav>
+      <div>
+        <p class="stopka__tytul">Kontakt</p>
+        <ul>
+          <li><a href={telHref(site.telefonGlowny)}>{site.telefonGlowny}</a></li>
+          {site.telefonyBiura.map((t) => <li><a href={telHref(t)}>{t}</a></li>)}
+          <li>faks {site.faks}</li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>
+            {site.facebook ? (
+              <a href={site.facebook} rel="noopener"><Ikona nazwa="fb" rozmiar={18} /> Facebook</a>
+            ) : (
+              <span class="stopka__fb"><Ikona nazwa="fb" rozmiar={18} /> Facebook <span class="brak">[DO UZUPEŁNIENIA: link]</span></span>
+            )}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stopka__dol">
+      <p class="stopka__pfr">{site.pfr}</p>
+      <p>
+        © {new Date().getFullYear()} {site.nazwaKrotka} ·
+        <a href={url('polityka-prywatnosci/')}>Polityka prywatności</a>
+      </p>
+      <p class="stopka__koncepcja">
+        {site.koncepcja.tekst} <a href={site.koncepcja.link} rel="noopener">witrynownia.com</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .stopka {
+    background: #0f1113;
+    color: var(--jasny-2);
+    padding-block: clamp(3rem, 6vw, 4.5rem) 1.5rem;
+    font-size: 0.95rem;
+    border-top: 6px solid var(--czerwien);
+  }
+  .stopka__siatka { display: grid; gap: 2rem; padding-bottom: 2.5rem; }
+  @media (min-width: 800px) { .stopka__siatka { grid-template-columns: 1.4fr 1fr 1fr; gap: 3rem; } }
+  .stopka__firma p { margin-top: 1rem; }
+  .stopka__od { color: var(--jasny); }
+  .stopka__tytul {
+    margin: 0 0 0.75rem;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .stopka ul { list-style: none; display: grid; gap: 0.35rem; }
+  .stopka a { text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 28px; }
+  .stopka a:hover { color: var(--zolty); }
+  .stopka__fb { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .stopka__dol { border-top: 1px solid var(--linia-ciemna); padding-top: 1.5rem; display: grid; gap: 0.4rem; font-size: 0.85rem; }
+  .stopka__dol p { margin: 0; }
+  .stopka__dol a { text-decoration: underline; min-height: 0; }
+  .stopka__koncepcja { color: var(--zolty); }
+</style>

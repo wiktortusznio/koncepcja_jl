@@ -1,4 +1,20 @@
 # koncepcja_jl
+
+## Koncepcja strony JAXA-POL (Witrynownia)
+
+Prywatny szkic nowej strony dla JAXA-POL Sp. z o.o. (Poznań). To nie jest oficjalna strona firmy
+(`noindex, nofollow`, pasek koncepcji na górze i w stopce).
+
+- Dane firmy: `src/data/site.ts` · realizacje i mapa: `src/data/realizacje.ts`
+- Zdjęcia: `public/zdjecia/` – lista w `ZDJECIA.md`
+- Formularz: tryb demo (pusty `web3formsKey` w `site.ts`)
+- Lokalnie: `npm install`, `npm run dev`, `npm run build`
+- Publikacja: `.github/workflows/deploy.yml` (push do `main` → GitHub Pages,
+  adres: `https://wiktortusznio.github.io/<nazwa-repozytorium>/`)
+
+---
+
+Zasady pracy (CLAUDE.md):
 Zasady pracy nad stronami Witrynowni (CLAUDE.md)
 Budujesz strony internetowe dla małych i średnich firm w ramach Witrynowni (witrynownia.com).
 Właściciel nie jest programistą: pisz krótko i po polsku, bez żargonu. Komunikacja, commity

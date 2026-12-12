@@ -1,0 +1,49 @@
+---
+// Zdjęcie z public/zdjecia/. Jeśli pliku nie ma, pokazuje zaślepkę.
+// Po wgraniu pliku o tej samej nazwie (.webp / .jpg / .jpeg / .png) pojawi się bez zmian w kodzie.
+import fs from 'node:fs';
+import path from 'node:path';
+import { url } from '../lib/url';
+
+interface Props {
+  nazwa: string;
+  alt: string;
+  proporcje?: string; // np. "4 / 3"
+  eager?: boolean;
+  class?: string;
+  sizes?: string;
+  szer?: number;
+  wys?: number;
+}
+const { nazwa, alt, proporcje = '4 / 3', eager = false, class: klasa = '', sizes = '100vw', szer = 1600, wys = 1200 } = Astro.props;
+
+const katalog = path.join(process.cwd(), 'public', 'zdjecia');
+const rozszerzenia = ['webp', 'jpg', 'jpeg', 'png'];
+const plik = rozszerzenia.map((r) => `${nazwa}.${r}`).find((p) => fs.existsSync(path.join(katalog, p)));
+// Opcjonalne mniejsze wersje: nazwa-800.webp, nazwa-1600.webp
+const warianty = [800, 1600]
+  .map((w) => ({ w, p: `${nazwa}-${w}.webp` }))
+  .filter(({ p }) => fs.existsSync(path.join(katalog, p)));
+const srcset = warianty.length ? warianty.map(({ w, p }) => `${url('zdjecia/' + p)} ${w}w`).join(', ') : undefined;
+---
+<figure class:list={['foto', klasa, { 'foto--brak': !plik }]} style={`aspect-ratio:${proporcje}`}>
+  {plik ? (
+    <img
+      src={url('zdjecia/' + plik)}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      alt={alt}
+      width={szer}
+      height={wys}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+  ) : (
+    <div class="foto__zaslepka" role="img" aria-label={alt}>
+      <slot name="zaslepka" />
+      <span class="foto__plik">zdjęcie: {nazwa}.jpg</span>
+    </div>
+  )}
+  <slot />
+</figure>

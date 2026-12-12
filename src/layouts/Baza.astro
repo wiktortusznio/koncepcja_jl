@@ -1,0 +1,68 @@
+---
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '../styles/global.css';
+import { site, uslugi } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props { tytul?: string; opis?: string; schema?: boolean }
+const { tytul = site.tytul, opis = site.opis, schema = false } = Astro.props;
+const kanoniczny = new URL(Astro.url.pathname, Astro.site).href;
+
+const dane = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: site.nazwaKrotka,
+  legalName: site.nazwaPelna,
+  description: site.opis,
+  foundingDate: String(site.odRoku),
+  telephone: '+48601088844',
+  email: site.email,
+  faxNumber: site.faks,
+  url: kanoniczny,
+  areaServed: { '@type': 'Country', name: 'Polska' },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.adres.ulica.replace('ul. ', 'ul. '),
+    postalCode: site.adres.kod,
+    addressLocality: site.adres.miasto,
+    addressCountry: 'PL',
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Usługi i sprzedaż',
+    itemListElement: uslugi.map((u) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': u.tag === 'Usługa' ? 'Service' : 'Product', name: u.tytul },
+    })),
+  },
+};
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tytul}</title>
+    <meta name="description" content={opis} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={kanoniczny} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#16181b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={tytul} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:url" content={kanoniczny} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(dane)} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="przejdz" href="#tresc">Przejdź do treści</a>
+    <slot />
+  </body>
+</html>
