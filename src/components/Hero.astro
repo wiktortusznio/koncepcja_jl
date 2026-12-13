@@ -4,7 +4,15 @@ import Ikona from './Ikona.astro';
 import Maszyna from './Maszyna.astro';
 import { site, atuty, uslugi } from '../data/site';
 import { realizacje } from '../data/realizacje';
-import { url } from '../lib/url';
+import { wymiary } from '../lib/wymiary';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Małe zdjęcie hero (< 1000 px): na komputerze rozmyte tło + ostre zdjęcie w ramce.
+const katalog = path.join(process.cwd(), 'public', 'zdjecia');
+const plikHero = ['webp', 'jpg', 'jpeg', 'png'].map((r) => `hero.${r}`).find((p) => fs.existsSync(path.join(katalog, p)));
+const wymHero = plikHero ? wymiary(path.join(katalog, plikHero)) : null;
+const heroMala = !!wymHero && wymHero.w < 1000;
 
 const ikonyAtutow = ['rok', 'transport', 'bhp'];
 const liczby = [
@@ -13,7 +21,7 @@ const liczby = [
   { wartosc: realizacje.length, od: 0, opis: 'wybranych realizacji – zobacz na mapie' },
 ];
 ---
-<section class="hero" aria-labelledby="hero-tytul">
+<section class:list={['hero', { 'hero--mala': heroMala, 'hero--brak': !plikHero }]} aria-labelledby="hero-tytul">
   <Foto nazwa="hero" alt="Koparka JAXA-POL przy rozbiórce obiektu" proporcje="auto" eager class="hero__tlo" sizes="100vw">
     <Maszyna slot="zaslepka" typ="koparka" class="hero__sylwetka" />
   </Foto>
@@ -34,6 +42,10 @@ const liczby = [
         <a class="btn btn--obrys" href="#realizacje">Zobacz realizacje</a>
       </div>
     </div>
+    <div class="hero__prawa">
+    {heroMala && (
+      <Foto nazwa="hero" alt="" proporcje="3 / 2" class="hero__ramka" szer={360} wys={240} />
+    )}
     <ul class="hero__atuty" aria-label="Dlaczego JAXA-POL">
       {atuty.map((a, i) => (
         <li class="atut">
@@ -45,6 +57,7 @@ const liczby = [
         </li>
       ))}
     </ul>
+    </div>
   </div>
 </section>
 
@@ -95,6 +108,38 @@ const liczby = [
     background:
       linear-gradient(90deg, rgb(22 24 27 / 0.92) 0%, rgb(22 24 27 / 0.7) 45%, rgb(22 24 27 / 0.35) 100%),
       linear-gradient(0deg, rgb(22 24 27 / 0.85) 0%, transparent 45%);
+  }
+  /* Telefon: zdjęcie jako pas u góry, tekst pod spodem */
+  @media (max-width: 899px) {
+    .hero:not(.hero--brak) { display: block; min-height: 0; }
+    .hero:not(.hero--brak) :global(.hero__tlo) {
+      position: relative !important;
+      aspect-ratio: 3 / 2 !important;
+      max-height: 52svh;
+      width: 100%;
+      z-index: 0;
+    }
+    .hero:not(.hero--brak) :global(.hero__tlo)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgb(22 24 27 / 0) 55%, var(--grafit) 100%);
+    }
+    .hero:not(.hero--brak)::before { display: none; }
+    .hero:not(.hero--brak) .hero__siatka { padding-top: 0.5rem; margin-top: -2.25rem; position: relative; }
+  }
+  /* Komputer, małe zdjęcie: rozmyte tło */
+  @media (min-width: 900px) {
+    .hero--mala :global(.hero__tlo img) { filter: blur(10px) saturate(0.8); transform: scale(1.12); }
+  }
+  .hero__prawa { display: grid; gap: 0.75rem; align-content: end; }
+  .hero :global(.hero__ramka) { display: none; }
+  @media (min-width: 1024px) {
+    .hero :global(.hero__ramka) {
+      display: block;
+      border: 4px solid #fff;
+      box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
+    }
   }
   .hero :global(.hero__sylwetka) {
     position: absolute;
@@ -156,7 +201,7 @@ const liczby = [
 
   @media (max-width: 599px) {
     .hero__przyciski .btn { flex: 1 1 100%; }
-    .hero__atuty { display: none; }
+    .hero__prawa { display: none; }
   }
   @media (min-width: 600px) and (max-width: 1023px) {
     .hero__atuty { grid-template-columns: repeat(3, 1fr); }

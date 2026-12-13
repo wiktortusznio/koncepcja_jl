@@ -7,6 +7,9 @@ sama i zdjęcia pojawią się w miejscu zaślepek – **bez zmian w kodzie**.
 - Opcjonalnie mniejsze wersje: `nazwa-800.webp` i `nazwa-1600.webp` – strona sama dobierze rozmiar.
 - Zdjęcia w niskiej rozdzielczości też zadziałają: są przycinane (`object-fit: cover`),
   a zdjęcie w hero jest przyciemnione, więc tekst zawsze jest czytelny.
+- Logo: `public/zdjecia/jaxa-pol.logo.png` (oryginał) → przycięta wersja `public/jaxa-pol-logo.png` używana w nagłówku i stopce.
+- Zdjęcia poniżej 1000 px szerokości strona traktuje jako „małe”: w hero na komputerze tło jest rozmyte,
+  a ostre zdjęcie pokazane w ramce. Po wgraniu większego `hero.jpg` (min. 1600 px) wszystko przełączy się samo.
 - Źródło: galeria i podstrony usług na obecnej stronie jaxa-pol.com.pl.
 
 | Plik | Proporcje | Gdzie | Co ma przedstawiać |

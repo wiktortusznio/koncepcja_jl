@@ -24,6 +24,8 @@ const dane = {
   email: site.email,
   faxNumber: site.faks,
   url: kanoniczny,
+  logo: new URL(url('jaxa-pol-logo.png'), Astro.site).href,
+  image: new URL(url('zdjecia/hero.jpg'), Astro.site).href,
   areaServed: { '@type': 'Country', name: 'Polska' },
   address: {
     '@type': 'PostalAddress',

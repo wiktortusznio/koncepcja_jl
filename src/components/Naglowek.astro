@@ -68,7 +68,9 @@ const linki = [
     gap: 1.5rem;
     min-height: var(--naglowek-h);
   }
-  .naglowek__logo { text-decoration: none; margin-right: auto; padding-block: 0.5rem; }
+  .naglowek__logo { text-decoration: none; margin-right: auto; padding-block: 0.5rem; display: inline-flex; }
+  .naglowek__logo :global(img) { height: 30px; }
+  @media (min-width: 1100px) { .naglowek__logo :global(img) { height: 36px; } }
 
   .nav__przycisk {
     display: grid;

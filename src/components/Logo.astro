@@ -1,36 +1,39 @@
 ---
-interface Props { jasne?: boolean }
-const { jasne = false } = Astro.props;
+// Logo z pliku public/jaxa-pol-logo.png (przycięte z public/zdjecia/jaxa-pol.logo.png).
+// Gdyby pliku zabrakło – zapasowy logotyp tekstowy.
+import fs from 'node:fs';
+import path from 'node:path';
+import { url } from '../lib/url';
+
+interface Props { jasne?: boolean; wysokosc?: number }
+const { jasne = false, wysokosc = 34 } = Astro.props;
+const plik = 'jaxa-pol-logo.png';
+const jest = fs.existsSync(path.join(process.cwd(), 'public', plik));
+const szer = Math.round((wysokosc * 263) / 53);
 ---
-<span class:list={['logo', { 'logo--jasne': jasne }]}>
-  <span class="logo__znak">JAXA<span class="logo__kreska" aria-hidden="true"></span>POL</span>
-  <span class="logo__dopisek">Sp. z o.o.</span>
-</span>
+{jest ? (
+  <span class:list={['logo-obraz', { 'logo-obraz--plakietka': jasne }]}>
+    <img src={url(plik)} alt="JAXA-POL" width={szer} height={wysokosc} style={`--h:${wysokosc}px`} decoding="async" />
+  </span>
+) : (
+  <span class:list={['logo', { 'logo--jasne': jasne }]}>
+    <span class="logo__znak">JAXA<span class="logo__kreska" aria-hidden="true"></span>POL</span>
+  </span>
+)}
 <style>
-  .logo { display: inline-flex; align-items: baseline; gap: 0.45rem; line-height: 1; white-space: nowrap; }
+  .logo-obraz { display: inline-flex; align-items: center; line-height: 0; }
+  .logo-obraz img { height: var(--h); width: auto; max-width: 100%; }
+  .logo-obraz--plakietka { background: #fff; padding: 0.55rem 0.75rem; border-radius: var(--r); }
+  .logo { display: inline-flex; align-items: baseline; line-height: 1; white-space: nowrap; }
   .logo__znak {
     font-family: var(--f-naglowki);
     font-weight: 700;
     font-style: italic;
     font-size: 1.85rem;
-    letter-spacing: 0.01em;
     color: var(--czerwien);
     display: inline-flex;
     align-items: center;
   }
-  .logo__kreska {
-    display: inline-block;
-    width: 0.38em; height: 0.13em;
-    background: currentColor;
-    margin: 0 0.06em;
-    transform: skewX(-12deg);
-  }
-  .logo__dopisek {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--tekst-2);
-    letter-spacing: 0.04em;
-  }
+  .logo__kreska { display: inline-block; width: 0.38em; height: 0.13em; background: currentColor; margin: 0 0.06em; transform: skewX(-12deg); }
   .logo--jasne .logo__znak { color: var(--czerwien-jasna); }
-  .logo--jasne .logo__dopisek { color: var(--jasny-2); }
 </style>

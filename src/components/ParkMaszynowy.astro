@@ -64,6 +64,23 @@ import { sprzet } from '../data/site';
   .maszyna-karta:hover .maszyna-karta__rys :global(.maszyna) { transform: translateX(6px); }
   .maszyna-karta--duza .maszyna-karta__rys { color: var(--czerwien); }
   .maszyna-karta__opis { padding: 1.25rem 1.4rem 1.4rem; }
+  /* Telefon: sylwetka obok opisu */
+  @media (max-width: 639px) {
+    .park__lista { gap: 0.75rem; }
+    .maszyna-karta { flex-direction: row; }
+    .maszyna-karta__rys {
+      flex: 0 0 42%;
+      display: flex;
+      align-items: center;
+      padding: 0.5rem;
+      border-bottom: 0;
+      border-right: 4px solid var(--zolty);
+    }
+    .maszyna-karta__opis { padding: 0.9rem 1rem; }
+    .maszyna-karta h3 { font-size: 1.2rem; }
+    .maszyna-karta p { font-size: 0.92rem; line-height: 1.45; }
+    .maszyna-karta__marki { font-size: 0.82rem !important; }
+  }
   .maszyna-karta h3 { font-size: 1.5rem; text-transform: uppercase; margin-bottom: 0.4rem; }
   .maszyna-karta p { margin: 0 0 0.5rem; color: var(--tekst-2); }
   .maszyna-karta__marki {

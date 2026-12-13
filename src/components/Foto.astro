@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { url } from '../lib/url';
+import { wymiary } from '../lib/wymiary';
 
 interface Props {
   nazwa: string;
@@ -24,17 +25,20 @@ const plik = rozszerzenia.map((r) => `${nazwa}.${r}`).find((p) => fs.existsSync(
 const warianty = [800, 1600]
   .map((w) => ({ w, p: `${nazwa}-${w}.webp` }))
   .filter(({ p }) => fs.existsSync(path.join(katalog, p)));
+// Prawdziwe wymiary pliku: poprawne width/height i oznaczenie zdjęć w niskiej rozdzielczości
+const wym = plik ? wymiary(path.join(katalog, plik)) : null;
+const mala = !!wym && wym.w < 1000 && warianty.length === 0;
 const srcset = warianty.length ? warianty.map(({ w, p }) => `${url('zdjecia/' + p)} ${w}w`).join(', ') : undefined;
 ---
-<figure class:list={['foto', klasa, { 'foto--brak': !plik }]} style={`aspect-ratio:${proporcje}`}>
+<figure class:list={['foto', klasa, { 'foto--brak': !plik, 'foto--mala': mala }]} style={`aspect-ratio:${proporcje}`}>
   {plik ? (
     <img
       src={url('zdjecia/' + plik)}
       srcset={srcset}
       sizes={srcset ? sizes : undefined}
       alt={alt}
-      width={szer}
-      height={wys}
+      width={wym?.w ?? szer}
+      height={wym?.h ?? wys}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined}
       decoding="async"
